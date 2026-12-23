@@ -59,3 +59,14 @@ Live demo: <link> · Demo video: <link>
 ## Rules
 - Never commit `.env`, API keys or real people's data.
 - Risky actions (messages, payments) wait for a human "yes".
+## Day 1 - Environment Setup
+
+- Project: HR Onboarding Agent
+- Python version: 3.12.8
+- Virtual environment: Created and activated using `.venv`
+- Dependencies: Installed using `pip install -r requirements.txt`
+- Operating system: Windows
+- Code editor: Visual Studio Code
+- Repository: https://github.com/ziro-Internship/smb-09-hr-onboarding-agent
+
+The local development environment has been configured successfully.
