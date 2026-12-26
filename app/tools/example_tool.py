@@ -1,8 +1,6 @@
-"""Two example tools. Replace them with your agent's real tools.
 
-- lookup_record: a safe, read-only tool (searches the synthetic data in data/sample.json).
-- send_message: a risky tool (it would contact a person), so the graph asks a human first.
-"""
+"""HR onboarding tools for searching synthetic employee records."""
+
 import json
 from pathlib import Path
 
@@ -11,24 +9,54 @@ from langchain_core.tools import tool
 DATA_FILE = Path(__file__).resolve().parents[2] / "data" / "sample.json"
 
 
-def _records() -> list[dict]:
+def _records() -> dict:
     if not DATA_FILE.exists():
-        return []
+        return {}
     return json.loads(DATA_FILE.read_text(encoding="utf-8"))
 
 
 @tool
 def lookup_record(query: str) -> str:
-    """Find records whose name or city contains the query. Returns at most 5 matches as JSON."""
+    """Search synthetic HR onboarding cases by name, email, role, status or ID."""
     q = query.strip().lower()
     if not q:
         return "[]"
-    hits = [r for r in _records() if q in r.get("name", "").lower() or q in r.get("city", "").lower()]
+
+    data = _records()
+    cases = data.get("onboarding_cases", [])
+    documents = data.get("documents", [])
+    tasks = data.get("onboarding_tasks", [])
+
+    hits = []
+
+    for case in cases:
+        searchable = [
+            case.get("onboarding_id", ""),
+            case.get("full_name", ""),
+            case.get("email", ""),
+            case.get("job_role", ""),
+            case.get("status", ""),
+        ]
+
+        if any(q in str(value).lower() for value in searchable):
+            case_id = case["onboarding_id"]
+
+            hits.append({
+                **case,
+                "documents": [
+                    doc for doc in documents
+                    if doc.get("onboarding_id") == case_id
+                ],
+                "tasks": [
+                    task for task in tasks
+                    if task.get("onboarding_id") == case_id
+                ],
+            })
+
     return json.dumps(hits[:5], ensure_ascii=False)
 
 
 @tool
 def send_message(to: str, text: str) -> str:
-    """Send a message to a person. Needs human approval before it runs."""
-    # Day 12: connect a real channel here (WhatsApp test number, Telegram, email...).
+    """Demo messaging tool. Requires human approval before execution."""
     return f"(demo) message to {to}: {text}"
